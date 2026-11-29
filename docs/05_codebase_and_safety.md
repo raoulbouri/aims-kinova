@@ -121,6 +121,12 @@ For scripted work with hundreds of small motions (e.g. turning Etch-a-Sketch kno
 - An envelope fixes a tool-position box, "tool pointing down" within a tilt, speed caps, the one joint that may
   spin and by how much per command, and limits on command count and duration. It can only tighten `safety.py`
   and the `.env` speed caps; an envelope that asks for more is rejected.
+- Optional height zone (added 2026-11-29, offline tests only): with `low_zone_z_m` set, `max_tilt_deg` applies only
+  above that height; at or below it the tool may tilt at most `low_zone_max_tilt_deg`. A move that starts or ends in the
+  zone must be that upright at both ends, and its straight-line path (orientation slerp, 20 samples) is checked too, so
+  a tilted camera can look from high up but never comes down onto the work tilted. Joint rotations always need the
+  tool within `low_zone_max_tilt_deg`. Kortex's own Cartesian interpolation is not documented; the endpoint rule does
+  not depend on it.
 - `python3 -m kinova.server --envelope envelopes/etch_draw.json` (in the container use `--host 0.0.0.0`; the port
   8765 is published to the Mac's localhost only) prints the envelope summary and waits for `yes`. The arm must
   already be inside the envelope, so getting there from Home is still an ordinary, individually approved command.
